@@ -84,6 +84,10 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Fixed
 
+- CI: bump pinned Python from 3.13.3 to 3.13.18 in `.python-version`, both
+  `Dockerfile` stages and the `.coderabbit.yaml` base-image check;
+  `actions/setup-python` has no 3.13.3 build for the Ubuntu 26.04
+  `ubuntu-latest` runners, which failed every job (#684)
 - `docs/adr/README.md`: corrected ADR-0002 status from `Accepted` to
   `Superseded`; added missing ADR-0010 row (#590)
 - `.github/dependabot.yml`: `package-ecosystem` was `pip`, which bumps the

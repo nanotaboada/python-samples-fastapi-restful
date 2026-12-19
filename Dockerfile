@@ -3,8 +3,8 @@
 # This stage resolves and pre-builds all dependency wheels for offline installation.
 # No application source code is copied here — only pyproject.toml and uv.lock.
 # ------------------------------------------------------------------------------
-# Python version should match .python-version file (currently 3.13.3)
-FROM python:3.13.3-slim-bookworm AS builder
+# Python version should match .python-version file (currently 3.13.18)
+FROM python:3.13.18-slim-bookworm AS builder
 
 WORKDIR /app
 
@@ -24,8 +24,8 @@ RUN pip install --no-cache-dir uv==0.10.1 --quiet && \
 # Stage 2: Runtime
 # This stage creates the final, minimal image to run the application.
 # ------------------------------------------------------------------------------
-# Python version should match .python-version file (currently 3.13.3)
-FROM python:3.13.3-slim-bookworm AS runtime
+# Python version should match .python-version file (currently 3.13.18)
+FROM python:3.13.18-slim-bookworm AS runtime
 
 WORKDIR /app
 
