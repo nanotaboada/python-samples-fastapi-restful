@@ -27,7 +27,7 @@ jobs:
           python-version-file: ${{ env.PYTHON_VERSION_FILE }}
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.3.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: true
@@ -164,7 +164,7 @@ jobs:
           } >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3.0.3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           name: "v${{ steps.version.outputs.semver }} - ${{ steps.version.outputs.coach }} ♟️"
           tag_name: ${{ steps.version.outputs.tag_name }}
