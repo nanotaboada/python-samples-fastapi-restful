@@ -6,25 +6,25 @@ readme = "README.md"
 requires-python = ">=3.13.3"
 authors = [{name = "nanotaboada", email = "hello@example.com"}]
 dependencies = [
-    "fastapi[standard]==0.158.1",
+    "fastapi[standard]==0.168.3",
     "SQLAlchemy==2.0.52",
     "aiosqlite==0.22.1",
     "aiocache==0.12.3",
-    "alembic==1.20.0",
+    "alembic==1.20.1",
     "asyncpg==0.32.0",
     "gunicorn>=25.3.0",
 ]
 
 [dependency-groups]
 test = [
-    "pytest==9.1.1",
+    "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pytest-sugar==1.1.1",
     "gevent==26.9.0",
 ]
 lint = [
-    "flake8==7.4.1",
-    "black==26.10.1",
+    "flake8==7.5.0",
+    "black==26.12.0",
 ]
 dev = [
     { include-group = "test" },
