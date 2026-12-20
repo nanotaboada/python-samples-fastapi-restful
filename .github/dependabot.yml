@@ -5,19 +5,20 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     groups:
-      fastapi:
+      uv-minor-patch:
         patterns:
-          - "fastapi*"
-      flake8:
-        patterns:
-          - "flake8*"
-      pytest:
-        patterns:
-          - "pytest*"
-          - "gevent"
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
