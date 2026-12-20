@@ -57,6 +57,11 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Changed
 
+- `.github/workflows/dependabot-auto-merge.yml`: auto-merge every Dependabot
+  pull request, majors included, once the required `test` check passes;
+  drop the `dependabot/fetch-metadata` step (#692)
+- `.github/dependabot.yml`: add a release cooldown to every ecosystem, 3 days
+  for patch and minor versions and 14 days for majors (#692)
 - `.github/dependabot.yml`: weekly schedule; one `uv-minor-patch` group and
   one `github-actions` group, replacing daily per-package pull requests
   (#687)
