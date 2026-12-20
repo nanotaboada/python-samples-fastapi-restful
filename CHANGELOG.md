@@ -44,6 +44,9 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Added
 
+- `.github/workflows/dependabot-auto-merge.yml`: enables GitHub auto-merge
+  (squash) on Dependabot pull requests that are not semver-major updates; the
+  required `test` check still gates every merge (#687)
 - ADR-0011: Use Coach-Themed Semantic Versioning
 - ADR-0012: Adopt AI-Assisted Development Workflow
 - ADR-0013: Adopt Spec-Driven Development (SDD)
@@ -54,6 +57,9 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Changed
 
+- `.github/dependabot.yml`: weekly schedule; one `uv-minor-patch` group and
+  one `github-actions` group, replacing daily per-package pull requests
+  (#687)
 - `CLAUDE.md`: trimmed the Tech Stack list, plain directory tree, and Overview
   prose (all reconstructable from `pyproject.toml` and `ls`); moved "Creating
   Issues" and "Key workflows" to on-demand skills; `Releases` section now
