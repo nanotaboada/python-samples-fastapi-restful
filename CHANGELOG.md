@@ -44,6 +44,12 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Added
 
+- Claude Code skills `change-endpoint`, `change-data`, `upgrade-runtime` (latest
+  stable Python in support), and `create-adr` in `.claude/skills/` (#686)
+- Path-scoped Claude Code rules in `.claude/rules/` (`testing.md`,
+  `models.md`), loaded only when matching files are read (#686)
+- `permissions.deny` for reading or editing `.env` in `.claude/settings.json`
+  (#686)
 - `.github/workflows/dependabot-auto-merge.yml`: enables GitHub auto-merge
   (squash) on Dependabot pull requests that are not semver-major updates; the
   required `test` check still gates every merge (#687)
@@ -57,6 +63,14 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Changed
 
+- `CLAUDE.md` reordered (Overview, Structure, Coding Guidelines, Commands,
+  Agent Mode, Invariants, ADRs, Claude Code) and trimmed to 128 lines; test
+  and model details moved to `.claude/rules/`, Key workflows reduced to skill
+  pointers (#686)
+- `pre-commit` and `pre-release` moved from `.claude/commands/` to
+  `.claude/skills/`; `pre-release` sets `disable-model-invocation: true` (#686)
+- `create-issue` skill points to `.github/ISSUE_TEMPLATE/` and requires
+  approval before creating the issue (#686)
 - `.github/workflows/dependabot-auto-merge.yml`: auto-merge every Dependabot
   pull request, majors included, once the required `test` check passes;
   drop the `dependabot/fetch-metadata` step (#692)
@@ -95,6 +109,10 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Fixed
 
+- CodeRabbit step in `/pre-commit` uses `coderabbit review --uncommitted
+  --agent`; the previous flags are no longer accepted by the CLI (#686)
+- `/pre-release` runs every `/pre-commit` check after the CHANGELOG step,
+  including CodeRabbit (step 6), not only steps 2–5 (#686)
 - CI: bump pinned Python from 3.13.3 to 3.13.18 in `.python-version`, both
   `Dockerfile` stages and the `.coderabbit.yaml` base-image check;
   `actions/setup-python` has no 3.13.3 build for the Ubuntu 26.04
@@ -109,6 +127,9 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Removed
 
+- `add-endpoint` skill, replaced by `change-endpoint` and `change-data` (#686)
+- `Commands > Commits` section of `CLAUDE.md`, duplicated by Invariants and
+  enforced by commitlint (#686)
 - `.github/copilot-instructions.md`: content consolidated into `CLAUDE.md`;
   GitHub Copilot is no longer in use (#590)
 

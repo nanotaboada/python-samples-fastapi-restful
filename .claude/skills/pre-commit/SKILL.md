@@ -1,3 +1,8 @@
+---
+name: pre-commit
+description: Run this project's pre-commit checklist (CHANGELOG, flake8, Black, tests with coverage, Docker build, CodeRabbit) and propose a branch name and commit message. Use before proposing any commit.
+---
+
 # Pre-commit checklist
 
 Before running the checklist, run `git fetch origin`. If the current branch is behind `origin/master`, stop and rebase before proceeding.
@@ -12,7 +17,7 @@ Run the pre-commit checklist for this project:
 4. Run `uv run pytest --cov=./ --cov-report=term --cov-fail-under=80` — all tests must pass, coverage must be ≥80%.
 5. If Docker is running, run `docker compose build` — must succeed with no
    errors. Skip this step with a note if Docker Desktop is not running.
-6. If `coderabbit` CLI is installed, run `coderabbit review --type uncommitted --prompt-only`:
+6. If `coderabbit` CLI is installed, run `coderabbit review --uncommitted --agent`:
    - If actionable/serious findings are reported, stop and address them before proposing the commit.
    - If only nitpick-level findings, report them and continue to the commit proposal.
    - If `coderabbit` is not installed, skip this step with a note.
