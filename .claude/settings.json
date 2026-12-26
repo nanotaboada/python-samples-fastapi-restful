@@ -5,6 +5,10 @@
       "Bash(source .venv/bin/activate)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:api.github.com)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Edit(/.env)"
     ]
   }
 }

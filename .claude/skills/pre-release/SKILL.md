@@ -1,3 +1,9 @@
+---
+name: pre-release
+description: Prepare and tag a release (next coach codename, version bump, release branch, CHANGELOG, annotated tag). Run only when the user asks.
+disable-model-invocation: true
+---
+
 # Pre-release checklist
 
 Run the pre-release checklist for this project.
@@ -28,7 +34,7 @@ open PRs, or create tags until I explicitly confirm.
    - **Version bump** — infer from `[Unreleased]`:
 
      | Condition | Bump |
-     |---|---|
+     | --- | --- |
      | Any entry marked BREAKING (case-insensitive), `BREAKING CHANGE:` token in a commit footer, or `!` suffix after type/scope (e.g. `feat!:`) | MAJOR |
      | Entries under Added | MINOR |
      | Only Changed / Fixed / Removed | PATCH |
@@ -68,8 +74,9 @@ open PRs, or create tags until I explicitly confirm.
 
 5. **Propose commit**: `docs(changelog): release vX.Y.Z Codename`
 
-6. **After confirmation**: commit. Then run steps 2–5 of `/pre-commit` (linting,
-   formatting, tests, CodeRabbit review — the CHANGELOG step is already handled).
+6. **After confirmation**: run steps 2–6 of `/pre-commit` (linting,
+   formatting, tests, Docker build, CodeRabbit review — the CHANGELOG step is already handled)
+   on the uncommitted change, then commit.
    Push the branch and open a PR into `master` only once all checks pass.
 
 ---
