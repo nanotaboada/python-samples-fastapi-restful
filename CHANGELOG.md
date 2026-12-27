@@ -95,6 +95,9 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Fixed
 
+- `.github/dependabot.yml`: remove the `cooldown` block from `github-actions`,
+  which does not support per-semver cooldowns and made Dependabot reject the
+  file; the default 3-day cooldown applies (#697)
 - CI: bump pinned Python from 3.13.3 to 3.13.18 in `.python-version`, both
   `Dockerfile` stages and the `.coderabbit.yaml` base-image check;
   `actions/setup-python` has no 3.13.3 build for the Ubuntu 26.04
