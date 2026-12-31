@@ -57,6 +57,8 @@ This project uses famous football coaches as release codenames, following an A-Z
 
 ### Changed
 
+- `tests/test_main.py`: parameterize cache-header, missing-player (404),
+  and empty-body (422) endpoint cases while preserving all scenarios (#643)
 - `.github/workflows/dependabot-auto-merge.yml`: auto-merge every Dependabot
   pull request, majors included, once the required `test` check passes;
   drop the `dependabot/fetch-metadata` step (#692)
