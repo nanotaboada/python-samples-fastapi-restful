@@ -18,6 +18,9 @@ Validates:
 
 from uuid import UUID
 
+import pytest
+from fastapi.testclient import TestClient
+
 from tests.player_fake import (
     existing_player,
     nonexistent_player,
@@ -51,23 +54,22 @@ def test_request_get_health_response_status_ok(client):
 # GET /players/ ----------------------------------------------------------------
 
 
-def test_request_get_players_response_header_cache_miss(client):
-    """GET /players/ initial request returns X-Cache: MISS"""
+@pytest.mark.parametrize(
+    ("prior_requests", "expected_cache"),
+    [(0, "MISS"), (1, "HIT")],
+    ids=["initial_miss", "subsequent_hit"],
+)
+def test_request_get_players_response_header_cache(
+    client: TestClient, prior_requests: int, expected_cache: str
+) -> None:
+    """GET /players/ returns the expected cache header."""
     # Act
+    for _ in range(prior_requests):
+        client.get(PATH)
     response = client.get(PATH)
     # Assert
     assert "X-Cache" in response.headers
-    assert response.headers.get("X-Cache") == "MISS"
-
-
-def test_request_get_players_response_header_cache_hit(client):
-    """GET /players/ subsequent request returns X-Cache: HIT"""
-    # Act
-    client.get(PATH)  # initial
-    response = client.get(PATH)  # subsequent (cached)
-    # Assert
-    assert "X-Cache" in response.headers
-    assert response.headers.get("X-Cache") == "HIT"
+    assert response.headers.get("X-Cache") == expected_cache
 
 
 def test_request_get_players_response_status_ok(client):
@@ -89,17 +91,34 @@ def test_request_get_players_response_body_each_player_has_uuid(client):
     )  # UUID v5 (migration-seeded)
 
 
-# GET /players/{player_id} -----------------------------------------------------
+# Missing players (GET, PUT, DELETE) -----------------------------------------
 
 
-def test_request_get_player_id_unknown_response_status_not_found(client):
-    """GET /players/{player_id} with unknown UUID returns 404 Not Found"""
-    # Arrange
-    player_id = unknown_player().id
+@pytest.mark.parametrize(
+    ("method", "url", "body"),
+    [
+        ("GET", f"{PATH}{unknown_player().id}", None),
+        ("GET", f"{PATH}squadnumber/{nonexistent_player().squad_number}", None),
+        (
+            "PUT",
+            f"{PATH}squadnumber/{unknown_player().squad_number}",
+            unknown_player().__dict__,
+        ),
+        ("DELETE", f"{PATH}squadnumber/{unknown_player().squad_number}", None),
+    ],
+    ids=["get_by_id", "get_by_squad_number", "put", "delete"],
+)
+def test_request_unknown_player_response_status_not_found(
+    client: TestClient, method: str, url: str, body: dict[str, object] | None
+) -> None:
+    """Requests for missing players return 404 Not Found."""
     # Act
-    response = client.get(PATH + str(player_id))
+    response = client.request(method, url, json=body)
     # Assert
     assert response.status_code == 404
+
+
+# GET /players/{player_id} -----------------------------------------------------
 
 
 def test_request_get_player_id_existing_response_status_ok(client):
@@ -126,16 +145,6 @@ def test_request_get_player_id_existing_response_body_player_match(client):
 # GET /players/squadnumber/{squad_number} --------------------------------------
 
 
-def test_request_get_player_squadnumber_nonexistent_response_status_not_found(client):
-    """GET /players/squadnumber/{squad_number} with nonexistent number returns 404 Not Found"""
-    # Arrange
-    squad_number = nonexistent_player().squad_number
-    # Act
-    response = client.get(PATH + "squadnumber" + "/" + str(squad_number))
-    # Assert
-    assert response.status_code == 404
-
-
 def test_request_get_player_squadnumber_existing_response_status_ok(client):
     """GET /players/squadnumber/{squad_number} with existing number returns 200 OK"""
     # Arrange
@@ -157,15 +166,28 @@ def test_request_get_player_squadnumber_existing_response_body_player_match(clie
     assert player["squadNumber"] == squad_number
 
 
-# POST /players/ ---------------------------------------------------------------
+# Empty request bodies (POST, PUT) -------------------------------------------
 
 
-def test_request_post_player_body_empty_response_status_unprocessable(client):
-    """POST /players/ with empty body returns 422 Unprocessable Entity"""
+@pytest.mark.parametrize(
+    ("method", "url"),
+    [
+        ("POST", PATH),
+        ("PUT", f"{PATH}squadnumber/{existing_player().squad_number}"),
+    ],
+    ids=["post", "put"],
+)
+def test_request_player_body_empty_response_status_unprocessable(
+    client: TestClient, method: str, url: str
+) -> None:
+    """POST and PUT with an empty body return 422 Unprocessable Entity."""
     # Act
-    response = client.post(PATH, json={})
+    response = client.request(method, url, json={})
     # Assert
     assert response.status_code == 422
+
+
+# POST /players/ ---------------------------------------------------------------
 
 
 def test_request_post_player_body_existing_response_status_conflict(client):
@@ -210,31 +232,6 @@ def test_request_post_player_body_nonexistent_response_status_created(client):
 # PUT /players/squadnumber/{squad_number} --------------------------------------
 
 
-def test_request_put_player_squadnumber_existing_body_empty_response_status_unprocessable(
-    client,
-):
-    """PUT /players/squadnumber/{squad_number} with empty body returns 422 Unprocessable Entity"""
-    # Arrange
-    squad_number = existing_player().squad_number
-    # Act
-    response = client.put(PATH + "squadnumber/" + str(squad_number), json={})
-    # Assert
-    assert response.status_code == 422
-
-
-def test_request_put_player_squadnumber_unknown_response_status_not_found(client):
-    """PUT /players/squadnumber/{squad_number} with unknown number returns 404 Not Found"""
-    # Arrange
-    squad_number = unknown_player().squad_number
-    player = unknown_player()
-    # Act
-    response = client.put(
-        PATH + "squadnumber/" + str(squad_number), json=player.__dict__
-    )
-    # Assert
-    assert response.status_code == 404
-
-
 def test_request_put_player_squadnumber_existing_response_status_no_content(client):
     """PUT /players/squadnumber/{squad_number} with existing number returns 204 No Content"""
     # Arrange
@@ -270,16 +267,6 @@ def test_request_put_player_squadnumber_mismatch_response_status_bad_request(cli
 
 
 # DELETE /players/squadnumber/{squad_number} -----------------------------------
-
-
-def test_request_delete_player_squadnumber_unknown_response_status_not_found(client):
-    """DELETE /players/squadnumber/{squad_number} with unknown number returns 404 Not Found"""
-    # Arrange
-    squad_number = unknown_player().squad_number
-    # Act
-    response = client.delete(PATH + "squadnumber/" + str(squad_number))
-    # Assert
-    assert response.status_code == 404
 
 
 def test_request_delete_player_squadnumber_existing_response_status_no_content(
